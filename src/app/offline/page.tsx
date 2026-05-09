@@ -94,13 +94,13 @@ export default function OfflinePage() {
     const nextValue = Math.max(1, value);
     setCounts((current) => {
       if (role === "civillian") {
-        const maxCivillian = Math.max(1, playerCount - current.undercover - current.mrWhite);
-        return { ...current, civillian: Math.min(nextValue, maxCivillian) };
+        const maxCIVILLIAN = Math.max(1, playerCount - current.undercover - current.mrWhite);
+        return { ...current, civillian: Math.min(nextValue, maxCIVILLIAN) };
       }
 
       const next = { ...current, [role]: nextValue };
-      const nextCivillian = Math.max(1, playerCount - next.undercover - next.mrWhite);
-      return { ...next, civillian: nextCivillian };
+      const nextCIVILLIAN = Math.max(1, playerCount - next.undercover - next.mrWhite);
+      return { ...next, civillian: nextCIVILLIAN };
     });
   };
 
@@ -179,7 +179,7 @@ export default function OfflinePage() {
       }
 
       setDealIndex(nextIndex);
-      setMessage(`Kartu dibuka. Giliran berikutnya: ${participants.find((p) => p.id === dealOrder[nextIndex])?.name ?? "..."}.`);
+      setMessage(`Node dibuka. Giliran berikutnya: ${participants.find((p) => p.id === dealOrder[nextIndex])?.name ?? "..."}.`);
       return;
     }
   };
@@ -204,7 +204,7 @@ export default function OfflinePage() {
         setPendingMrWhiteId(mrWhiteParticipant.id);
         setPhase("guess");
         setModal({ type: "mr-white-guess" });
-        setMessage("Mr.White terpilih untuk di-eliminate. Masukkan tebakan kata sekarang.");
+        setMessage("MR.WHITE terpilih untuk di-eliminate. Masukkan tebakan kata sekarang.");
         return;
       }
 
@@ -257,10 +257,10 @@ export default function OfflinePage() {
     setParticipants((current) => awardWinnerScores(current, winner));
     setMessage(
       winner === "civillian"
-        ? "Civillian menang! Semua civillian mendapatkan 4 poin."
+        ? "CIVILLIAN menang! Semua civillian mendapatkan 4 poin."
         : winner === "undercover"
-        ? "Undercover menang! Semua undercover mendapatkan 8 poin."
-        : "Mr.White menang! Semua Mr.White mendapatkan 10 poin."
+        ? "UNDERCOVER menang! Semua undercover mendapatkan 8 poin."
+        : "MR.WHITE menang! Semua MR.WHITE mendapatkan 10 poin."
     );
     setPhase("finished");
     setVoteMode(false);
@@ -305,7 +305,7 @@ export default function OfflinePage() {
     }
 
     if (!skip && !guessText.trim()) {
-      setMessage("Masukkan tebakan kata Mr.White sebelum melanjutkan.");
+      setMessage("Masukkan tebakan kata MR.WHITE sebelum melanjutkan.");
       return;
     }
 
@@ -335,7 +335,7 @@ export default function OfflinePage() {
       setVoteMode(false);
       setPendingMrWhiteId(null);
       setGuessText("");
-      setMessage(skip ? "Mr.White melewatkan tebakan dan dieliminasi. Lanjutkan permainan." : "Tebakan salah. Mr.White dieliminasi, lanjutkan permainan.");
+      setMessage(skip ? "MR.WHITE melewatkan tebakan dan dieliminasi. Lanjutkan permainan." : "Tebakan salah. MR.WHITE dieliminasi, lanjutkan permainan.");
     }
 
     setModal(null);
@@ -373,26 +373,26 @@ export default function OfflinePage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 px-4 py-10 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/80 shadow-xl shadow-black/20">
+    <div className="min-h-screen font-mono bg-slate-950 px-4 py-10 text-white sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl overflow-hidden rounded-none border border-white/10 bg-slate-900/80 shadow-xl shadow-black/20">
         <div className="px-8 py-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-semibold tracking-tight text-white">Undercover Mr.White — Mode Offline</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-300">
-                Siapkan jumlah peserta, input nama, lalu mulai permainan. Sistem akan mengacak peran, kata, dan urutan bicara.
+              <h1 className="text-3xl font-serif font-bold text-white uppercase tracking-[0.2em] drop-shadow-[0_0_10px_rgba(255,255,255,0.5)] tracking-tight text-white">SYSTEM PROTOCOL — OFFLINE TERMINAL</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                Inisiasi koneksi ke node peserta. Sistem akan mengenkripsi peran, data payload, dan urutan sinkronisasi.
               </p>
             </div>
             <Link
               href="/"
-              className="inline-flex items-center justify-center rounded-full border border-zinc-700 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
+              className="inline-flex items-center justify-center rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
             >
               Kembali ke Beranda
             </Link>
           </div>
 
           {message ? (
-            <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-emerald-200">
+            <div className="rounded-none border border-lime-500/30 bg-lime-500 shadow-[0_0_10px_rgba(132,204,22,0.5)]/5 p-4 text-sm text-lime-200">
               {message}
             </div>
           ) : null}
@@ -400,9 +400,9 @@ export default function OfflinePage() {
 
         {phase === "setup" ? (
           <section className="w-full space-y-6 bg-transparent px-8 pb-8 pt-0">
-              <h2 className="text-xl font-semibold text-white text-center">Pengaturan Peserta</h2>
+              <h2 className="text-xl font-serif font-bold text-lime-400 uppercase tracking-widest text-white text-center">Pengaturan Peserta</h2>
               <div className="space-y-4">
-                <label className="space-y-3 text-sm text-zinc-300">
+                <label className="space-y-3 text-sm text-slate-300">
                   <div className="flex items-center justify-between gap-3">
                     <span>Jumlah pemain</span>
                     <span className="text-sm font-semibold text-white">{playerCount}</span>
@@ -413,66 +413,66 @@ export default function OfflinePage() {
                     max={12}
                     value={playerCount}
                     onChange={(event) => updatePlayerCount(Number(event.target.value))}
-                    className="w-full accent-emerald-400"
+                    className="w-full accent-lime-400"
                   />
                 </label>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-3xl border border-zinc-700 bg-zinc-950 p-4 text-center">
-                    <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">Civillian</p>
-                    <p className="mt-2 text-3xl font-semibold text-emerald-300">{counts.civillian}</p>
+                  <div className="rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 p-4 text-center">
+                    <p className="text-xs uppercase tracking-[0.18em] text-slate-400">CIVILLIAN</p>
+                    <p className="mt-2 text-3xl font-semibold text-lime-300">{counts.civillian}</p>
                   </div>
-                  <div className="rounded-3xl border border-zinc-700 bg-zinc-950 p-4 text-center">
-                    <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">Undercover</p>
-                    <p className="mt-2 text-3xl font-semibold text-sky-300">{counts.undercover}</p>
+                  <div className="rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 p-4 text-center">
+                    <p className="text-xs uppercase tracking-[0.18em] text-slate-400">UNDERCOVER</p>
+                    <p className="mt-2 text-3xl font-semibold text-cyan-300">{counts.undercover}</p>
                   </div>
-                  <div className="rounded-3xl border border-zinc-700 bg-zinc-950 p-4 text-center">
-                    <p className="text-xs uppercase tracking-[0.18em] text-zinc-400">Mr.White</p>
-                    <p className="mt-2 text-3xl font-semibold text-amber-300">{counts.mrWhite}</p>
+                  <div className="rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 p-4 text-center">
+                    <p className="text-xs uppercase tracking-[0.18em] text-slate-400">MR.WHITE</p>
+                    <p className="mt-2 text-3xl font-semibold text-fuchsia-300">{counts.mrWhite}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-zinc-800 bg-zinc-950/60 p-4">
-                <p className="text-sm text-zinc-400">Sesuaikan jumlah peran agar totalnya sama dengan jumlah peserta.</p>
+              <div className="rounded-none border border-slate-800 border-l-2 border-l-cyan-500/50 bg-slate-950/60 p-4">
+                <p className="text-sm text-slate-400">Sesuaikan jumlah peran agar totalnya sama dengan jumlah peserta.</p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  <label className="space-y-2 text-sm text-zinc-300">
-                    <span>Civillian</span>
+                  <label className="space-y-2 text-sm text-slate-300">
+                    <span>CIVILLIAN</span>
                     <input
                       type="number"
                       min={1}
                       max={Math.max(1, playerCount - 2)}
                       value={counts.civillian}
                       onChange={(event) => handleCountChange("civillian", Number(event.target.value))}
-                      className="w-full rounded-2xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
+                      className="w-full rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
                     />
                   </label>
-                  <label className="space-y-2 text-sm text-zinc-300">
-                    <span>Undercover</span>
+                  <label className="space-y-2 text-sm text-slate-300">
+                    <span>UNDERCOVER</span>
                     <input
                       type="number"
                       min={1}
                       max={Math.max(1, playerCount - 2)}
                       value={counts.undercover}
                       onChange={(event) => handleCountChange("undercover", Number(event.target.value))}
-                      className="w-full rounded-2xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
+                      className="w-full rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
                     />
                   </label>
-                  <label className="space-y-2 text-sm text-zinc-300">
-                    <span>Mr.White</span>
+                  <label className="space-y-2 text-sm text-slate-300">
+                    <span>MR.WHITE</span>
                     <input
                       type="number"
                       min={1}
                       max={Math.max(1, playerCount - 2)}
                       value={counts.mrWhite}
                       onChange={(event) => handleCountChange("mrWhite", Number(event.target.value))}
-                      className="w-full rounded-2xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
+                      className="w-full rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
                     />
                   </label>
                 </div>
               </div>
 
               <div className="space-y-4">
-                <p className="text-sm text-zinc-400">Total peran: {totalCount}. Pastikan sama dengan jumlah peserta.</p>
+                <p className="text-sm text-slate-400">Total peran: {totalCount}. Pastikan sama dengan jumlah peserta.</p>
                 {totalCount !== playerCount ? (
                   <p className="text-sm text-red-400">Jumlah peran harus sama dengan jumlah peserta.</p>
                 ) : null}
@@ -483,14 +483,14 @@ export default function OfflinePage() {
 
               <div className="grid gap-3">
                 {names.map((name, index) => (
-                  <label key={index} className="space-y-2 text-sm text-zinc-300">
+                  <label key={index} className="space-y-2 text-sm text-slate-300">
                     <span>Nama peserta {index + 1}</span>
                     <input
                       type="text"
                       value={name}
                       placeholder={`Peserta ${index + 1}`}
                       onChange={(event) => handleNameChange(index, event.target.value)}
-                      className="w-full rounded-2xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
+                      className="w-full rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
                     />
                   </label>
                 ))}
@@ -500,96 +500,96 @@ export default function OfflinePage() {
                 type="button"
                 onClick={startGame}
                 disabled={!isSetupValid}
-                className="mt-4 inline-flex w-full items-center justify-center rounded-3xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-zinc-700/40"
+                className="mt-4 inline-flex w-full items-center justify-center rounded-none bg-lime-500 shadow-[0_0_10px_rgba(132,204,22,0.5)] px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-lime-400 disabled:cursor-not-allowed disabled:bg-slate-700/40"
               >
-                Mulai Game Offline
+                Initiate Protocol
               </button>
             </section>
         ) : phase === "deal" || phase === "guess" ? (
           <section className="w-full space-y-6 bg-transparent px-8 pb-8 pt-0">
               <div className="space-y-4 text-center">
-                <h2 className="text-xl font-semibold text-white">Bagikan Kartu</h2>
-                <p className="text-sm leading-6 text-zinc-400">Klik kartu kosong untuk membagikan kata. Setelah semua kartu terisi, aktifkan mode vote untuk memilih eliminasi.</p>
+                <h2 className="text-xl font-serif font-bold text-lime-400 uppercase tracking-widest text-white">Decrypt Data</h2>
+                <p className="text-sm leading-6 text-slate-400">Klik kartu kosong untuk membagikan kata. Setelah semua kartu terisi, aktifkan mode vote untuk memilih eliminasi.</p>
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <button
                   type="button"
                   onClick={editParticipants}
-                  className="rounded-full border border-zinc-700 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
+                  className="rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
                 >
-                  Edit Peserta
+                  Reboot Node
                 </button>
                 <button
                   type="button"
                   onClick={resetRound}
-                  className="rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400"
+                  className="rounded-none bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.5)] px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
                 >
-                  Reset Permainan
+                  Clear Cache
                 </button>
               </div>
 
-              <div className="grid gap-4 rounded-3xl border border-zinc-800 bg-zinc-950/60 p-4">
-                <div className="rounded-3xl bg-zinc-900/80 p-4">
+              <div className="grid gap-4 rounded-none border border-slate-800 border-l-2 border-l-cyan-500/50 bg-slate-950/60 p-4">
+                <div className="rounded-none bg-slate-900/80 p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm uppercase tracking-[0.18em] text-zinc-500">Sisa peserta aktif</p>
+                    <p className="text-sm uppercase tracking-[0.18em] text-slate-500">Active Nodes</p>
                     <button
                       type="button"
                       onClick={() => setShowCounts((current) => !current)}
-                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-white/10"
+                      className="inline-flex items-center gap-2 rounded-none border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-white/10"
                     >
                       {showCounts ? "Sembunyikan" : "Tampilkan"}
-                      <span>{showCounts ? "👁️" : "🙈"}</span>
+                      <span>{showCounts ? "🔓" : "🙈"}</span>
                     </button>
                   </div>
                   <div className="mt-3 flex flex-col gap-3 text-white sm:flex-row sm:justify-between">
-                    <div className="rounded-3xl bg-white/5 px-4 py-3 text-center">
-                      <p className="text-xs text-zinc-400">Civillian</p>
-                      <p className="text-2xl font-semibold text-emerald-300">{showCounts ? activeCounts.civillian : "•••"}</p>
+                    <div className="rounded-none bg-white/5 px-4 py-3 text-center">
+                      <p className="text-xs text-slate-400">CIVILLIAN</p>
+                      <p className="text-2xl font-semibold text-lime-300">{showCounts ? activeCounts.civillian : "•••"}</p>
                     </div>
-                    <div className="rounded-3xl bg-white/5 px-4 py-3 text-center">
-                      <p className="text-xs text-zinc-400">Undercover</p>
-                      <p className="text-2xl font-semibold text-sky-300">{showCounts ? activeCounts.undercover : "•••"}</p>
+                    <div className="rounded-none bg-white/5 px-4 py-3 text-center">
+                      <p className="text-xs text-slate-400">UNDERCOVER</p>
+                      <p className="text-2xl font-semibold text-cyan-300">{showCounts ? activeCounts.undercover : "•••"}</p>
                     </div>
-                    <div className="rounded-3xl bg-white/5 px-4 py-3 text-center">
-                      <p className="text-xs text-zinc-400">Mr.White</p>
-                      <p className="text-2xl font-semibold text-amber-300">{showCounts ? activeCounts.mrWhite : "•••"}</p>
+                    <div className="rounded-none bg-white/5 px-4 py-3 text-center">
+                      <p className="text-xs text-slate-400">MR.WHITE</p>
+                      <p className="text-2xl font-semibold text-fuchsia-300">{showCounts ? activeCounts.mrWhite : "•••"}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-3xl bg-zinc-900/80 p-4">
-                  <p className="text-sm uppercase tracking-[0.18em] text-zinc-500">Mode aksi</p>
+                <div className="rounded-none bg-slate-900/80 p-4">
+                  <p className="text-sm uppercase tracking-[0.18em] text-slate-500">Action Module</p>
                   <div className="mt-3 space-y-3">
-                    <div className="rounded-3xl bg-zinc-950/70 p-3 text-sm text-zinc-300">
+                    <div className="rounded-none bg-slate-950/70 p-3 text-sm text-slate-300">
                       {voteMode
                         ? "Mode vote aktif: klik kartu peserta untuk mengeliminasi."
                         : allCardsAssigned
-                        ? "Semua kartu terisi. Tekan Pilih Eliminasi untuk memulai vote."
+                        ? "Semua kartu terisi. Tekan Terminate Node untuk memulai vote."
                         : "Bagikan kartu terlebih dahulu untuk setiap peserta."}
                     </div>
                     <button
                       type="button"
                       onClick={startVoteSelection}
                       disabled={!allCardsAssigned}
-                      className="inline-flex w-full items-center justify-center rounded-3xl bg-rose-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-400 disabled:cursor-not-allowed disabled:bg-zinc-700/40"
+                      className="inline-flex w-full items-center justify-center rounded-none bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:bg-slate-700/40"
                     >
-                      Pilih Eliminasi
+                      Terminate Node
                     </button>
                   </div>
                 </div>
               </div>
 
               {phase === "deal" && !allCardsAssigned ? (
-                <div className="rounded-3xl border border-zinc-800 bg-zinc-950/90 p-4">
-                  <p className="text-sm text-zinc-400">Giliran: <span className="font-semibold text-white">{currentDealParticipant?.name ?? "Selesai"}</span></p>
+                <div className="rounded-none border border-slate-800 border-l-2 border-l-cyan-500/50 bg-slate-950/90 p-4">
+                  <p className="text-sm text-slate-400">Giliran: <span className="font-semibold text-white">{currentDealParticipant?.name ?? "Selesai"}</span></p>
                 </div>
               ) : null}
 
               {phase === "guess" ? (
-                <div className="rounded-3xl border border-amber-500/20 bg-amber-500/5 p-4">
-                  <p className="text-sm font-semibold text-amber-200">Mr.White terpilih untuk di-eliminate.</p>
-                  <p className="mt-2 text-sm text-zinc-300">Masukkan tebakan kata pada modal yang muncul.</p>
+                <div className="rounded-none border border-fuchsia-500/20 bg-fuchsia-500/5 p-4">
+                  <p className="text-sm font-semibold text-fuchsia-200">MR.WHITE terpilih untuk di-eliminate.</p>
+                  <p className="mt-2 text-sm text-slate-300">Masukkan tebakan kata pada modal yang muncul.</p>
                 </div>
               ) : null}
 
@@ -599,29 +599,29 @@ export default function OfflinePage() {
                   const orderNumber = owner && owner.active ? speakingIndexById[owner.id] : undefined;
                   const roleDot = owner
                     ? owner.role === "civillian"
-                      ? "bg-emerald-300"
+                      ? "bg-lime-300"
                       : owner.role === "undercover"
-                      ? "bg-sky-300"
-                      : "bg-amber-300"
+                      ? "bg-cyan-300"
+                      : "bg-fuchsia-300"
                     : "bg-transparent";
 
                   return (
                     <div
                       key={index}
-                      className={`relative rounded-3xl border p-5 text-left transition ${card.assignedTo ? "border-emerald-500 bg-emerald-500/10" : "border-zinc-700 bg-zinc-950"} ${card.eliminated ? "border-rose-500 bg-rose-500/10" : ""}`}
+                      className={`relative rounded-none border p-5 text-left transition ${card.assignedTo ? "border-lime-500 bg-lime-500 shadow-[0_0_10px_rgba(132,204,22,0.5)]/10" : "border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950"} ${card.eliminated ? "border-rose-600 bg-rose-600/10" : ""}`}
                     >
                       {card.eliminated && owner ? (
-                        <span className={`absolute right-4 top-4 h-3 w-3 rounded-full ${roleDot}`} />
+                        <span className={`absolute right-4 top-4 h-3 w-3 rounded-none ${roleDot}`} />
                       ) : null}
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold text-white">Kartu {index + 1}</span>
+                        <span className="text-sm font-semibold text-white">Node {index + 1}</span>
                         {owner ? (
                           <div className="flex flex-col items-end gap-2">
-                            <span className="rounded-full bg-zinc-900 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+                            <span className="rounded-none bg-slate-900 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-lime-300">
                               {owner.name}
                             </span>
                             {orderNumber ? (
-                              <span className="inline-flex rounded-full bg-violet-600 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white">
+                              <span className="inline-flex rounded-none bg-fuchsia-600 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white">
                                 {orderNumber}
                               </span>
                             ) : null}
@@ -636,36 +636,36 @@ export default function OfflinePage() {
                                 <button
                                   type="button"
                                   onClick={() => handleRevealRequest(index)}
-                                  className="rounded-full bg-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-white/20"
+                                  className="rounded-none bg-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-white/20"
                                 >
-                                  👁️ Lihat
+                                  Unlock
                                 </button>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => closeCard(index)}
-                                  className="rounded-full bg-zinc-800 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-zinc-700"
+                                  className="rounded-none bg-slate-800 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-slate-700"
                                 >
                                   Tutup
                                 </button>
                               )}
                             </div>
                             {card.open ? (
-                              <p className="rounded-3xl bg-zinc-950/90 p-3 text-sm text-zinc-200">
-                                Kata: <span className="font-semibold text-white">{owner?.role === "mr.white" ? "Mr.White" : owner?.word}</span>
+                              <p className="rounded-none bg-slate-950/90 p-3 text-sm text-slate-200">
+                                Kata: <span className="font-semibold text-white">{owner?.role === "mr.white" ? "MR.WHITE" : owner?.word}</span>
                               </p>
                             ) : null}
                             {card.eliminated ? (
-                              <p className="rounded-3xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-200">Peserta ini tereliminasi</p>
+                              <p className="rounded-none bg-rose-600/10 p-3 text-sm font-semibold text-rose-200">Node Terminated</p>
                             ) : null}
                           </>
                         ) : (
                           <button
                             type="button"
                             onClick={() => handleDealCardClick(index)}
-                            className="inline-flex w-full items-center justify-center rounded-3xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
+                            className="inline-flex w-full items-center justify-center rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
                           >
-                            Bagikan Kata
+                            Assign Payload
                           </button>
                         )}
                       </div>
@@ -673,7 +673,7 @@ export default function OfflinePage() {
                         <button
                           type="button"
                           onClick={() => handleDealCardClick(index)}
-                          className="mt-4 inline-flex w-full items-center justify-center rounded-3xl bg-rose-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-400"
+                          className="mt-4 inline-flex w-full items-center justify-center rounded-none bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-500"
                         >
                           Eliminasi Peserta
                         </button>
@@ -685,31 +685,31 @@ export default function OfflinePage() {
             </section>
         ) : phase === "finished" ? (
           <section className="w-full space-y-6 bg-transparent px-8 pb-8 pt-0">
-              <h2 className="text-xl font-semibold text-white text-center">Game Selesai</h2>
-              <p className="text-sm leading-6 text-zinc-400 text-center">Permainan telah selesai. Lihat leaderboard di bawah dan klik "Game Baru" untuk memulai kembali dengan nama yang sama.</p>
+              <h2 className="text-xl font-serif font-bold text-lime-400 uppercase tracking-widest text-white text-center">Session Ended</h2>
+              <p className="text-sm leading-6 text-slate-400 text-center">Permainan telah selesai. Lihat leaderboard di bawah dan klik "New Session" untuk memulai kembali dengan nama yang sama.</p>
               <div className="flex justify-center">
                 <button
                   type="button"
                   onClick={resetRound}
-                  className="rounded-3xl bg-sky-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400"
+                  className="rounded-none bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.5)] px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
                 >
-                  Game Baru
+                  New Session
                 </button>
               </div>
 
-              <div className="rounded-3xl border border-zinc-800 bg-zinc-950/60 p-4">
-                <h3 className="text-lg font-semibold text-white">Leaderboard</h3>
+              <div className="rounded-none border border-slate-800 border-l-2 border-l-cyan-500/50 bg-slate-950/60 p-4">
+                <h3 className="text-lg font-serif font-bold text-cyan-400 uppercase tracking-widest text-white">Leaderboard</h3>
                 {scoreBoard.length ? (
                   <div className="mt-4 space-y-3">
                     {scoreBoard.map((player, index) => (
-                      <div key={player.id} className="flex items-center justify-between rounded-3xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm">
+                      <div key={player.id} className="flex items-center justify-between rounded-none border border-slate-800 border-l-2 border-l-cyan-500/50 bg-slate-900 px-4 py-3 text-sm">
                         <span>{index + 1}. {player.name}</span>
-                        <span className="font-semibold text-emerald-300">{player.score} pts</span>
+                        <span className="font-semibold text-lime-300">{player.score} pts</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-4 text-sm leading-6 text-zinc-400">Leaderboard akan muncul setelah permainan dimulai dan selesai.</p>
+                  <p className="mt-4 text-sm leading-6 text-slate-400">Leaderboard akan muncul setelah permainan dimulai dan selesai.</p>
                 )}
               </div>
             </section>
@@ -719,30 +719,30 @@ export default function OfflinePage() {
       {modal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
           {modal.type === "reveal" && modal.cardIndex !== undefined ? (
-            <div className="w-full max-w-md rounded-3xl border border-emerald-500/30 bg-zinc-900 p-6 shadow-2xl">
-              <h3 className="text-lg font-semibold text-white">Konfirmasi Lihat Kata</h3>
-              <p className="mt-2 text-sm text-zinc-300">Apakah Anda yakin ingin melihat kata milik peserta ini?</p>
+            <div className="w-full max-w-md rounded-none border border-lime-500/30 bg-slate-900 p-6 shadow-2xl">
+              <h3 className="text-lg font-serif font-bold text-cyan-400 uppercase tracking-widest text-white">Confirm Unlock</h3>
+              <p className="mt-2 text-sm text-slate-300">Apakah Anda yakin ingin melihat kata milik peserta ini?</p>
               <div className="mt-6 flex gap-3">
                 <button
                   type="button"
                   onClick={() => setModal(null)}
-                  className="flex-1 rounded-3xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
+                  className="flex-1 rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={confirmReveal}
-                  className="flex-1 rounded-3xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+                  className="flex-1 rounded-none bg-lime-500 shadow-[0_0_10px_rgba(132,204,22,0.5)] px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-lime-400"
                 >
                   Lihat
                 </button>
               </div>
             </div>
           ) : modal.type === "eliminate" && modal.cardIndex !== undefined ? (
-            <div className="w-full max-w-md rounded-3xl border border-rose-500/30 bg-zinc-900 p-6 shadow-2xl">
-              <h3 className="text-lg font-semibold text-white">Konfirmasi Eliminasi</h3>
-              <p className="mt-2 text-sm text-zinc-300">
+            <div className="w-full max-w-md rounded-none border border-rose-600/30 bg-slate-900 p-6 shadow-2xl">
+              <h3 className="text-lg font-serif font-bold text-cyan-400 uppercase tracking-widest text-white">Confirm Termination</h3>
+              <p className="mt-2 text-sm text-slate-300">
                 Apakah Anda yakin ingin mengeliminasi{" "}
                 <span className="font-semibold text-white">
                   {participants.find((p) => p.id === dealCards[modal.cardIndex!]?.assignedTo)?.name}
@@ -753,36 +753,36 @@ export default function OfflinePage() {
                 <button
                   type="button"
                   onClick={() => setModal(null)}
-                  className="flex-1 rounded-3xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
+                  className="flex-1 rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={confirmEliminate}
-                  className="flex-1 rounded-3xl bg-rose-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-400"
+                  className="flex-1 rounded-none bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-500"
                 >
                   Eliminasi
                 </button>
               </div>
             </div>
           ) : modal.type === "mr-white-guess" ? (
-            <div className="w-full max-w-md rounded-3xl border border-amber-500/30 bg-zinc-900 p-6 shadow-2xl">
-              <h3 className="text-lg font-semibold text-white">Tebakan Mr.White</h3>
-              <p className="mt-2 text-sm text-zinc-300">Mr.White terpilih untuk di-eliminate. Masukkan tebakan kata untuk menang!</p>
+            <div className="w-full max-w-md rounded-none border border-fuchsia-500/30 bg-slate-900 p-6 shadow-2xl">
+              <h3 className="text-lg font-serif font-bold text-cyan-400 uppercase tracking-widest text-white">Firewall Override</h3>
+              <p className="mt-2 text-sm text-slate-300">MR.WHITE terpilih untuk di-eliminate. Masukkan tebakan kata untuk menang!</p>
               <input
                 type="text"
                 value={guessText}
                 onChange={(event) => setGuessText(event.target.value)}
                 placeholder="Masukkan tebakan kata..."
-                className="mt-4 w-full rounded-2xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
+                className="mt-4 w-full rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-white/50"
                 onKeyDown={(e) => e.key === "Enter" && submitMrWhiteGuess()}
               />
               <div className="mt-6 flex gap-3">
                 <button
                   type="button"
                   onClick={() => submitMrWhiteGuess(true)}
-                  className="flex-1 rounded-3xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
+                  className="flex-1 rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
                 >
                   Lewati
                 </button>
@@ -790,7 +790,7 @@ export default function OfflinePage() {
                   type="button"
                   onClick={() => submitMrWhiteGuess()}
                   disabled={!guessText.trim()}
-                  className="flex-1 rounded-3xl bg-amber-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-zinc-700/40"
+                  className="flex-1 rounded-none bg-fuchsia-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-fuchsia-400 disabled:cursor-not-allowed disabled:bg-slate-700/40"
                 >
                   Konfirmasi
                 </button>
