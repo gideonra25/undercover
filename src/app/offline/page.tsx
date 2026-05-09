@@ -18,17 +18,58 @@ import {
 
 type GamePhase = "setup" | "deal" | "guess" | "finished";
 
-const initialCounts = {
-  civillian: 2,
-  undercover: 1,
-  mrWhite: 1,
+const shuffle = <T,>(items: T[]) => [...items].sort(() => Math.random() - 0.5);
+
+const getValidCombinations = (n: number): { civillian: number; undercover: number; mrWhite: number }[] => {
+  const minDiff = n % 2 === 0 ? 2 : 1;
+  const results: { civillian: number; undercover: number; mrWhite: number }[] = [];
+  for (let u = 0; u <= n; u++) {
+    for (let w = 0; w <= n - u; w++) {
+      const c = n - u - w;
+      if (c <= 0) continue;
+      if (c <= u || c <= w) continue;
+      if (c - u < minDiff) continue;
+      if (c - w < minDiff) continue;
+      results.push({ civillian: c, undercover: u, mrWhite: w });
+    }
+  }
+  results.sort((a, b) => {
+    const balanceA = Math.abs(a.undercover - a.mrWhite);
+    const balanceB = Math.abs(b.undercover - b.mrWhite);
+    if (balanceA !== balanceB) return balanceA - balanceB;
+    return a.civillian - b.civillian;
+  });
+  return results;
 };
 
-const shuffle = <T,>(items: T[]) => [...items].sort(() => Math.random() - 0.5);
+const getRecommendedCounts = (playerCount: number) => {
+  const counts: Record<number, { civillian: number; undercover: number; mrWhite: number }> = {
+    3:  { civillian: 2,  undercover: 1, mrWhite: 0 },
+    4:  { civillian: 3,  undercover: 1, mrWhite: 0 },
+    5:  { civillian: 3,  undercover: 1, mrWhite: 1 },
+    6:  { civillian: 4,  undercover: 1, mrWhite: 1 },
+    7:  { civillian: 4,  undercover: 2, mrWhite: 1 },
+    8:  { civillian: 5,  undercover: 2, mrWhite: 1 },
+    9:  { civillian: 5,  undercover: 3, mrWhite: 1 },
+    10: { civillian: 6,  undercover: 3, mrWhite: 1 },
+    11: { civillian: 6,  undercover: 3, mrWhite: 2 },
+    12: { civillian: 7,  undercover: 3, mrWhite: 2 },
+    13: { civillian: 7,  undercover: 4, mrWhite: 2 },
+    14: { civillian: 8,  undercover: 4, mrWhite: 2 },
+    15: { civillian: 8,  undercover: 5, mrWhite: 2 },
+    16: { civillian: 9,  undercover: 5, mrWhite: 2 },
+    17: { civillian: 9,  undercover: 5, mrWhite: 3 },
+    18: { civillian: 10, undercover: 5, mrWhite: 3 },
+    19: { civillian: 10, undercover: 6, mrWhite: 3 },
+    20: { civillian: 11, undercover: 6, mrWhite: 3 },
+  };
+  return counts[playerCount] ?? { civillian: Math.max(1, playerCount - 2), undercover: 1, mrWhite: 0 };
+};
+
 
 export default function OfflinePage() {
   const [playerCount, setPlayerCount] = useState(4);
-  const [counts, setCounts] = useState(initialCounts);
+  const [counts, setCounts] = useState(getRecommendedCounts(4));
   const [names, setNames] = useState<string[]>(["", "", "", ""]);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [pair, setPair] = useState<SinonimPair | null>(null);
@@ -73,7 +114,7 @@ export default function OfflinePage() {
     totalCount === names.length && !hasEmptyName && uniqueNames && names.length >= 3;
 
   const updatePlayerCount = (value: number) => {
-    const next = Math.max(3, Math.min(12, value));
+    const next = Math.max(3, Math.min(20, value));
     setPlayerCount(next);
     setNames((current) => {
       const copy = [...current];
@@ -81,9 +122,8 @@ export default function OfflinePage() {
       return copy.slice(0, next);
     });
 
-    if (counts.civillian + counts.undercover + counts.mrWhite !== next) {
-      setCounts({ civillian: Math.max(1, next - 2), undercover: 1, mrWhite: 1 });
-    }
+    const recommended = getRecommendedCounts(next);
+    setCounts(recommended);
   };
 
   const handleNameChange = (index: number, value: string) => {
@@ -91,7 +131,7 @@ export default function OfflinePage() {
   };
 
   const handleCountChange = (role: keyof typeof counts, value: number) => {
-    const nextValue = Math.max(1, value);
+    const nextValue = Math.max(0, value);
     setCounts((current) => {
       if (role === "civillian") {
         const maxCIVILLIAN = Math.max(1, playerCount - current.undercover - current.mrWhite);
@@ -289,20 +329,39 @@ export default function OfflinePage() {
 
     // Jika ada orang yang dieliminasi, update speaking order dimulai dari orang setelahnya
     if (eliminatedId && speakingOrder.length > 0) {
+      const eliminatedName = speakingOrder.find((p) => p.id === eliminatedId)?.name ?? eliminatedId;
       const eliminatedIndex = speakingOrder.findIndex((p) => p.id === eliminatedId);
 
-      if (eliminatedIndex !== -1) {
-        // Urutan bicara berikutnya dimulai dari orang setelah yang dieliminasi (circular)
-        const startIndex = (eliminatedIndex + 1) % speakingOrder.length;
-        const newSpeakingOrder = [
-          ...speakingOrder.slice(startIndex),
-          ...speakingOrder.slice(0, startIndex),
-        ].filter((p) => p.active);
+      console.group(`[ELIMINATE] ${eliminatedName}`);
+      console.log("speakingOrder SAAT INI (dari closure):", speakingOrder.map((p, i) => `${i}:${p.name}(${p.active ? "aktif" : "nonaktif"})`));
+      console.log("eliminatedIndex:", eliminatedIndex);
+      console.log("nextParticipants aktif:", nextParticipants.filter(p => p.active).map(p => p.name));
 
+      if (eliminatedIndex !== -1) {
+        const totalLength = speakingOrder.length;
+        const circularOrder: typeof speakingOrder = [];
+        for (let i = 1; i < totalLength; i++) {
+          circularOrder.push(speakingOrder[(eliminatedIndex + i) % totalLength]);
+        }
+
+        console.log("circularOrder (sebelum filter):", circularOrder.map(p => p.name));
+
+        const newSpeakingOrder = circularOrder.filter((p) =>
+          nextParticipants.some((np) => np.id === p.id && np.active)
+        );
+
+        console.log("newSpeakingOrder (setelah filter):", newSpeakingOrder.map((p, i) => `${i + 1}:${p.name}`));
+        console.log("=> Urutan ke-1 seharusnya:", newSpeakingOrder[0]?.name ?? "KOSONG ⚠️");
+        console.groupEnd();
+        
         setSpeakingOrder(newSpeakingOrder);
+      } else {
+        console.warn("eliminatedIndex tidak ditemukan di speakingOrder! ID:", eliminatedId);
+        console.warn("Ini kemungkinan stale closure — speakingOrder sudah beda dari yang diharapkan.");
+        console.groupEnd();
       }
     }
-
+    
     return false;
   };
 
@@ -422,56 +481,96 @@ export default function OfflinePage() {
                 <input
                   type="range"
                   min={3}
-                  max={12}
+                  max={20}
                   value={playerCount}
                   onChange={(event) => updatePlayerCount(Number(event.target.value))}
                   className="w-full accent-lime-400"
                 />
               </label>
-              <p className="mt-4 text-xs md:text-sm text-slate-500 text-center">Sesuaikan jumlah peran agar totalnya sama dengan jumlah peserta.</p>
+              <p className="mt-4 text-xs md:text-sm text-slate-500 text-center">Pilih kombinasi atau sesuaikan dengan tombol +/−.</p>
 
-              <div className="mt-2 grid grid-cols-3 gap-2 sm:gap-3">
-                <label className="rounded-none border border-slate-700 border-l-2 border-l-lime-500/50 bg-slate-950 p-2 sm:p-4 text-center cursor-pointer flex flex-col items-center group transition hover:bg-slate-900">
-                  <span className="text-[10px] sm:text-xs uppercase tracking-widest sm:tracking-[0.18em] text-slate-400 group-hover:text-slate-300"><span className="sm:hidden">CIV</span><span className="hidden sm:inline">CIVILLIAN</span></span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={Math.max(1, playerCount - 2)}
-                    value={counts.civillian}
-                    onChange={(event) => handleCountChange("civillian", Number(event.target.value))}
-                    className="mt-1 sm:mt-2 text-xl sm:text-3xl font-semibold text-lime-300 bg-transparent outline-none w-full text-center"
-                  />
-                </label>
-                <label className="rounded-none border border-slate-700 border-l-2 border-l-cyan-500/50 bg-slate-950 p-2 sm:p-4 text-center cursor-pointer flex flex-col items-center group transition hover:bg-slate-900">
-                  <span className="text-[10px] sm:text-xs uppercase tracking-widest sm:tracking-[0.18em] text-slate-400 group-hover:text-slate-300"><span className="sm:hidden">UND</span><span className="hidden sm:inline">UNDERCOVER</span></span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={Math.max(1, playerCount - 2)}
-                    value={counts.undercover}
-                    onChange={(event) => handleCountChange("undercover", Number(event.target.value))}
-                    className="mt-1 sm:mt-2 text-xl sm:text-3xl font-semibold text-cyan-300 bg-transparent outline-none w-full text-center"
-                  />
-                </label>
-                <label className="rounded-none border border-slate-700 border-l-2 border-l-fuchsia-500/50 bg-slate-950 p-2 sm:p-4 text-center cursor-pointer flex flex-col items-center group transition hover:bg-slate-900">
-                  <span className="text-[10px] sm:text-xs uppercase tracking-widest sm:tracking-[0.18em] text-slate-400 group-hover:text-slate-300"><span className="sm:hidden">MRW</span><span className="hidden sm:inline">MR.WHITE</span></span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={Math.max(1, playerCount - 2)}
-                    value={counts.mrWhite}
-                    onChange={(event) => handleCountChange("mrWhite", Number(event.target.value))}
-                    className="mt-1 sm:mt-2 text-xl sm:text-3xl font-semibold text-fuchsia-300 bg-transparent outline-none w-full text-center"
-                  />
-                </label>
-              </div>
+              {(() => {
+                const validCombos = getValidCombinations(playerCount);
+                const canIncrUnder = validCombos.some(c => c.undercover === counts.undercover + 1 && c.mrWhite === counts.mrWhite);
+                const canDecrUnder = validCombos.some(c => c.undercover === counts.undercover - 1 && c.mrWhite === counts.mrWhite);
+                const canIncrWhite = validCombos.some(c => c.mrWhite === counts.mrWhite + 1 && c.undercover === counts.undercover);
+                const canDecrWhite = validCombos.some(c => c.mrWhite === counts.mrWhite - 1 && c.undercover === counts.undercover);
+                const isValidCombo = validCombos.some(c => c.civillian === counts.civillian && c.undercover === counts.undercover && c.mrWhite === counts.mrWhite);
+
+                const btnBase = "w-7 h-7 flex items-center justify-center rounded-none border text-sm font-bold transition";
+                const btnOn = `${btnBase} border-slate-600 bg-slate-800 text-white hover:bg-slate-700`;
+                const btnOff = `${btnBase} border-slate-800 bg-transparent text-slate-700 cursor-not-allowed`;
+
+                return (
+                  <>
+                    <div className="mt-2 grid grid-cols-3 gap-2 sm:gap-3">
+                      {/* CIVILLIAN — read only, auto-calculated */}
+                      <div className={`rounded-none border bg-slate-950 p-2 sm:p-4 text-center flex flex-col items-center gap-1 ${isValidCombo ? "border-slate-700 border-l-2 border-l-lime-500/50" : "border-red-800/60 border-l-2 border-l-red-500/50"}`}>
+                        <span className="text-[10px] sm:text-xs uppercase tracking-widest sm:tracking-[0.18em] text-slate-400">
+                          <span className="sm:hidden">CIV</span><span className="hidden sm:inline">CIVILLIAN</span>
+                        </span>
+                        <span className="mt-1 sm:mt-2 text-xl sm:text-3xl font-semibold text-lime-300">{counts.civillian}</span>
+                        <span className="text-[10px] text-slate-600 mt-1">auto</span>
+                      </div>
+
+                      {/* UNDERCOVER */}
+                      <div className="rounded-none border border-slate-700 border-l-2 border-l-cyan-500/50 bg-slate-950 p-2 sm:p-4 text-center flex flex-col items-center gap-1">
+                        <span className="text-[10px] sm:text-xs uppercase tracking-widest sm:tracking-[0.18em] text-slate-400">
+                          <span className="sm:hidden">UND</span><span className="hidden sm:inline">UNDERCOVER</span>
+                        </span>
+                        <span className="mt-1 sm:mt-2 text-xl sm:text-3xl font-semibold text-cyan-300">{counts.undercover}</span>
+                        <div className="flex gap-2 mt-1">
+                          <button
+                            type="button"
+                            onClick={() => canDecrUnder && setCounts(c => ({ undercover: c.undercover - 1, mrWhite: c.mrWhite, civillian: playerCount - (c.undercover - 1) - c.mrWhite }))}
+                            className={canDecrUnder ? btnOn : btnOff}
+                            disabled={!canDecrUnder}
+                            aria-label="Kurangi undercover"
+                          >−</button>
+                          <button
+                            type="button"
+                            onClick={() => canIncrUnder && setCounts(c => ({ undercover: c.undercover + 1, mrWhite: c.mrWhite, civillian: playerCount - (c.undercover + 1) - c.mrWhite }))}
+                            className={canIncrUnder ? btnOn : btnOff}
+                            disabled={!canIncrUnder}
+                            aria-label="Tambah undercover"
+                          >+</button>
+                        </div>
+                      </div>
+
+                      {/* MR.WHITE */}
+                      <div className="rounded-none border border-slate-700 border-l-2 border-l-fuchsia-500/50 bg-slate-950 p-2 sm:p-4 text-center flex flex-col items-center gap-1">
+                        <span className="text-[10px] sm:text-xs uppercase tracking-widest sm:tracking-[0.18em] text-slate-400">
+                          <span className="sm:hidden">MRW</span><span className="hidden sm:inline">MR.WHITE</span>
+                        </span>
+                        <span className="mt-1 sm:mt-2 text-xl sm:text-3xl font-semibold text-fuchsia-300">{counts.mrWhite}</span>
+                        <div className="flex gap-2 mt-1">
+                          <button
+                            type="button"
+                            onClick={() => canDecrWhite && setCounts(c => ({ mrWhite: c.mrWhite - 1, undercover: c.undercover, civillian: playerCount - c.undercover - (c.mrWhite - 1) }))}
+                            className={canDecrWhite ? btnOn : btnOff}
+                            disabled={!canDecrWhite}
+                            aria-label="Kurangi mr.white"
+                          >−</button>
+                          <button
+                            type="button"
+                            onClick={() => canIncrWhite && setCounts(c => ({ mrWhite: c.mrWhite + 1, undercover: c.undercover, civillian: playerCount - c.undercover - (c.mrWhite + 1) }))}
+                            className={canIncrWhite ? btnOn : btnOff}
+                            disabled={!canIncrWhite}
+                            aria-label="Tambah mr.white"
+                          >+</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {!isValidCombo && (
+                      <p className="text-xs text-red-400 mt-1">Kombinasi ini tidak valid. Pilih dari daftar di atas.</p>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
-            <div className="space-y-4">
-              <p className="text-sm text-slate-400">Total peran: {totalCount}. Pastikan sama dengan jumlah peserta.</p>
-              {totalCount !== playerCount ? (
-                <p className="text-sm text-red-400">Jumlah peran harus sama dengan jumlah peserta.</p>
-              ) : null}
+            <div className="space-y-1">
               {!uniqueNames ? (
                 <p className="text-sm text-red-400">Nama peserta harus unik.</p>
               ) : null}
